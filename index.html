@@ -307,7 +307,7 @@ function enrich(it){
   r.weeksLeft = avg > 0 && count !== null ? count / avg : null;
   r.suggest = avg > 0 && count !== null ? Math.max(0, Math.ceil(avg * CONFIG.CUSHION - count)) : 0;
   r.status = r.suggest > 0 ? 'buy' : (r.weeksLeft !== null && r.weeksLeft < 1.6 ? 'low' : 'ok');
-  r.got = r.status === 'buy' && bought >= r.suggest;
+  r.got = r.status === 'buy' && bought > 0;   // any amount bought counts as in cart
   // the "used last week" looks off if it's way above the highest week
   r.odd = it.last !== null && it.high !== null && it.high > 0 && it.last > it.high * 1.5;
   return r;
