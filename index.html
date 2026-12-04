@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shop Run">
+<meta name="theme-color" content="#020615">
+<title>doblexo · Shopping Run</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23020615'/%3E%3Cpath d='M14 20h6l5 24h22l5-17H23' fill='none' stroke='%23FA7DE1' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='28' cy='51' r='3.5' fill='%233f6dff'/%3E%3Ccircle cx='44' cy='51' r='3.5' fill='%233f6dff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23020615'/%3E%3Cpath d='M14 20h6l5 24h22l5-17H23' fill='none' stroke='%23FA7DE1' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='28' cy='51' r='3.5' fill='%233f6dff'/%3E%3Ccircle cx='44' cy='51' r='3.5' fill='%233f6dff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#020615;
+    --panel:rgba(6,18,60,.55);
+    --line:rgba(77,124,255,.35);
+    --blue:#0118bd;
+    --glow:#3f6dff;
+    --ice:#a9c1ff;
+    --pink:#FA7DE1;
+    --white:#eef3ff;
+    --dim:#7f93c9;
+    --ok:#5dffb0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{background:var(--bg)}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(1,24,189,.38), transparent 60%),
+      linear-gradient(rgba(63,109,255,.06) 1px, transparent 1px) 0 0/32px 32px,
+      linear-gradient(90deg, rgba(63,109,255,.06) 1px, transparent 1px) 0 0/32px 32px,
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--white);
+    font-family:'Rajdhani',system-ui,sans-serif;font-size:18px;
+    padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px)
+            calc(env(safe-area-inset-bottom) + 90px) calc(env(safe-area-inset-left) + 12px);
+  }
+  .wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+
+  /* top bar */
+  header{
+    display:flex;align-items:center;gap:12px;
+    border:1px solid var(--line);border-radius:14px;padding:10px 14px;
+    background:linear-gradient(90deg,rgba(1,24,189,.35),rgba(6,18,60,.4) 45%,rgba(250,125,225,.12));
+    box-shadow:0 0 24px rgba(63,109,255,.25) inset;
+  }
+  .brand{line-height:1}
+  .brand b{font-family:'Orbitron';font-weight:900;font-size:24px;letter-spacing:.06em;
+    background:linear-gradient(90deg,#fff,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand span{display:block;font-size:12px;color:var(--ice);letter-spacing:.35em;margin-top:4px}
+  .link{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ice);letter-spacing:.1em;text-align:right}
+  .dot{flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:blink 2s infinite}
+  .link.off .dot{background:var(--pink);box-shadow:0 0 10px var(--pink)}
+  .sample{font-size:11px;letter-spacing:.2em;color:var(--bg);background:var(--pink);padding:3px 8px;border-radius:20px;font-weight:700}
+
+  /* panels */
+  .panel{
+    position:relative;border:1px solid var(--line);border-radius:14px;
+    background:var(--panel);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+    padding:12px 14px;box-shadow:0 0 18px rgba(1,24,189,.35) inset;
+  }
+  .panel::before,.panel::after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--glow);pointer-events:none}
+  .panel::before{top:-1px;left:-1px;border-right:none;border-bottom:none;border-radius:14px 0 0 0}
+  .panel::after{bottom:-1px;right:-1px;border-left:none;border-top:none;border-radius:0 0 14px 0}
+  .panel.hot{border-color:rgba(250,125,225,.55);box-shadow:0 0 22px rgba(250,125,225,.18) inset}
+  .panel.hot::before,.panel.hot::after{border-color:var(--pink)}
+  h2{font-family:'Orbitron';font-size:13px;font-weight:700;letter-spacing:.18em;color:var(--ice)}
+
+  /* summary */
+  .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+  .sum .k{font-size:12px;letter-spacing:.18em;color:var(--dim)}
+  .sum .v{font-family:'Orbitron';font-size:28px;font-weight:700;color:#fff;text-shadow:0 0 14px var(--glow);margin-top:2px}
+  .sum .v.pk{color:var(--pink);text-shadow:0 0 14px rgba(250,125,225,.7)}
+  .prog{grid-column:1/-1;height:6px;border-radius:6px;background:rgba(63,109,255,.18);overflow:hidden;margin-top:6px}
+  .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--glow),var(--pink));transition:width .4s}
+  .counted{grid-column:1/-1;font-size:14px;color:var(--ice);letter-spacing:.08em;margin-top:4px}
+
+  /* filter chips */
+  .chips{display:flex;gap:8px;position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:5;
+    padding:6px 0;background:linear-gradient(var(--bg) 70%,transparent)}
+  .chip{flex:1;font-family:'Orbitron';font-size:12px;letter-spacing:.14em;font-weight:700;
+    color:var(--ice);background:rgba(6,18,60,.8);border:1px solid var(--line);border-radius:22px;
+    min-height:44px;padding:0 8px;cursor:pointer}
+  .chip b{color:#fff;margin-left:4px}
+  .chip[aria-pressed="true"]{color:#fff;border-color:var(--glow);background:rgba(63,109,255,.32);box-shadow:0 0 14px rgba(63,109,255,.5)}
+  .chip.buy[aria-pressed="true"]{border-color:var(--pink);background:rgba(250,125,225,.22);box-shadow:0 0 14px rgba(250,125,225,.4)}
+
+  /* list */
+  .list{display:grid;grid-template-columns:1fr;gap:10px}
+  .sec{grid-column:1/-1;font-family:'Orbitron';font-size:12px;letter-spacing:.22em;color:var(--dim);
+    margin:8px 2px 0;display:flex;align-items:center;gap:10px}
+  .sec::after{content:"";flex:1;height:1px;background:var(--line)}
+  .item{padding:12px 14px 12px}
+  .item.buy{border-color:rgba(250,125,225,.55);box-shadow:0 0 22px rgba(250,125,225,.14) inset}
+  .item.buy::before,.item.buy::after{border-color:var(--pink)}
+  .item.got{opacity:.62}
+  .item.got::before,.item.got::after{border-color:var(--ok)}
+  .top{display:flex;align-items:flex-start;gap:10px}
+  .nm{flex:1;min-width:0;font-size:22px;font-weight:700;color:#fff;line-height:1.1}
+  .nm small{display:block;font-size:13px;font-weight:600;color:var(--dim);letter-spacing:.08em;margin-top:3px}
+  .tag{flex:0 0 auto;font-family:'Orbitron';font-size:12px;font-weight:700;letter-spacing:.1em;
+    padding:6px 10px;border-radius:20px;border:1px solid var(--glow);color:var(--ice);white-space:nowrap;
+    background:rgba(63,109,255,.12);min-height:34px;cursor:pointer}
+  .tag.buy{border-color:var(--pink);color:#fff;background:rgba(250,125,225,.2);text-shadow:0 0 8px var(--pink)}
+  .tag.low{border-color:#ffd36b;color:#ffe39c}
+  .tag.got{border-color:var(--ok);color:var(--ok)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+  .st{background:rgba(2,6,21,.5);border:1px solid rgba(63,109,255,.2);border-radius:10px;padding:6px 8px}
+  .st .k{font-size:11px;letter-spacing:.16em;color:var(--dim)}
+  .st .v{font-family:'Orbitron';font-size:20px;font-weight:700;color:#fff;margin-top:2px}
+  .st.on .v{text-shadow:0 0 10px rgba(63,109,255,.8)}
+  .st .v.warn{color:var(--pink);text-shadow:0 0 10px rgba(250,125,225,.6)}
+  .gauge{margin-top:10px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ice);letter-spacing:.06em}
+  .gauge .g{flex:1;height:6px;border-radius:6px;background:rgba(63,109,255,.15);overflow:hidden}
+  .gauge .g i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--glow),var(--ice))}
+  .gauge.bad .g i{background:linear-gradient(90deg,var(--pink),#ffb3ef)}
+  .gauge.bad{color:var(--pink)}
+  .note{margin-top:8px;font-size:14px;color:#ffe39c;letter-spacing:.03em}
+
+  /* bought stepper */
+  .step{display:flex;align-items:center;gap:8px;margin-top:10px;border-top:1px dashed rgba(63,109,255,.25);padding-top:10px}
+  .step .lb{font-family:'Orbitron';font-size:12px;letter-spacing:.16em;color:var(--ice);margin-right:auto}
+  .step .lb em{font-style:normal;color:var(--dim);font-family:'Rajdhani';letter-spacing:.06em;font-size:13px;display:block;margin-top:2px}
+  .step button{width:52px;height:52px;border-radius:14px;font-size:28px;font-weight:700;line-height:1;
+    color:#fff;background:rgba(63,109,255,.18);border:1px solid var(--glow);cursor:pointer}
+  .step button:active{background:rgba(63,109,255,.5);box-shadow:0 0 16px var(--glow)}
+  .step input{width:76px;height:52px;border-radius:14px;text-align:center;
+    font-family:'Orbitron';font-size:22px;font-weight:700;color:#fff;
+    background:rgba(2,6,21,.75);border:1px solid var(--line);-moz-appearance:textfield}
+  .step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .step input:focus{outline:none;border-color:var(--pink);box-shadow:0 0 12px rgba(250,125,225,.5)}
+  .item.got .step input{border-color:var(--ok);color:var(--ok)}
+  .saving{font-size:12px;color:var(--dim);letter-spacing:.1em;min-width:44px;text-align:right}
+
+  .empty{text-align:center;color:var(--ice);padding:28px 0;font-size:19px;letter-spacing:.08em;grid-column:1/-1}
+
+  /* bottom bar */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:10;
+    padding:10px calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 12px);
+    background:linear-gradient(transparent,rgba(2,6,21,.96) 35%)}
+  .bar .in{max-width:1100px;margin:0 auto;display:flex;gap:10px}
+  .bar button{flex:1;min-height:54px;border-radius:14px;font-family:'Orbitron';font-size:13px;font-weight:700;letter-spacing:.16em;
+    color:#fff;background:rgba(63,109,255,.22);border:1px solid var(--glow);cursor:pointer}
+  .bar button:active{background:rgba(63,109,255,.5);box-shadow:0 0 16px var(--glow)}
+  .bar button.alt{flex:0 0 auto;padding:0 16px;background:rgba(6,18,60,.85);border-color:var(--line);color:var(--ice)}
+
+  /* PIN */
+  #pin{position:fixed;inset:0;z-index:40;background:rgba(2,6,21,.97);display:none;
+    flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+  #pin.show{display:flex}
+  #pin h2{font-size:18px;letter-spacing:.25em}
+  #pin .dots{display:flex;gap:14px;height:22px}
+  #pin .dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--glow)}
+  #pin .dots i.on{background:var(--pink);border-color:var(--pink);box-shadow:0 0 10px var(--pink)}
+  #pin .err{color:var(--pink);min-height:22px;font-size:17px;text-align:center}
+  #pin .pad{display:grid;grid-template-columns:repeat(3,min(92px,26vw));gap:12px}
+  #pin .pad button{font-family:'Orbitron';font-size:26px;height:70px;color:#fff;background:rgba(63,109,255,.18);
+    border:1px solid var(--glow);border-radius:14px;cursor:pointer}
+  #pin .pad button:active{background:rgba(63,109,255,.5);box-shadow:0 0 16px var(--glow)}
+
+  /* toast */
+  #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%) translateY(20px);
+    opacity:0;z-index:30;padding:10px 16px;border-radius:12px;border:1px solid var(--pink);
+    background:rgba(6,18,60,.95);color:#fff;font-size:16px;box-shadow:0 0 20px rgba(250,125,225,.35);
+    transition:all .3s;pointer-events:none;max-width:90vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .bar button{background:rgba(14,34,110,.97)}
+  .bar button.alt{background:rgba(6,18,60,.97)}
+
+  /* folded (cover screen): a bit tighter so more fits */
+  @media (max-width:639px){
+    .item{padding:10px 12px}
+    .nm{font-size:21px}
+    .stats{margin-top:8px}
+    .st{padding:5px 8px}
+    .st .v{font-size:18px}
+    .gauge{margin-top:8px}
+    .note{font-size:13px;margin-top:6px}
+    .step{margin-top:8px;padding-top:8px}
+    .step button{width:48px;height:48px}
+    .step input{height:48px;width:70px}
+  }
+
+  @keyframes blink{50%{opacity:.35}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* iPhone Duo unfolded (wide inner screen): two columns */
+  @media (min-width:640px){
+    .list{grid-template-columns:1fr 1fr}
+    .sum .v{font-size:32px}
+  }
+  @media (min-width:1000px){
+    .list{grid-template-columns:1fr 1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="brand"><b>doblexo</b><span>SHOPPING RUN</span></div>
+    <span class="sample" id="sampleTag" hidden>SAMPLE</span>
+    <div class="link" id="link"><span id="linkTxt">CONNECTING…</span><i class="dot"></i></div>
+  </header>
+
+  <section class="panel" id="sumPanel" aria-label="Summary">
+    <div class="sum">
+      <div><div class="k">TO BUY</div><div class="v pk" id="sBuy">–</div></div>
+      <div><div class="k">IN CART</div><div class="v" id="sCart">–</div></div>
+      <div><div class="k">RUNNING LOW</div><div class="v" id="sLow">–</div></div>
+      <div class="prog" aria-hidden="true"><i id="sProg"></i></div>
+      <div class="counted" id="sCounted"></div>
+    </div>
+  </section>
+
+  <nav class="chips" aria-label="Filter">
+    <button class="chip buy" data-f="buy" aria-pressed="true">TO BUY<b id="cBuy"></b></button>
+    <button class="chip" data-f="low" aria-pressed="false">LOW<b id="cLow"></b></button>
+    <button class="chip" data-f="all" aria-pressed="false">ALL<b id="cAll"></b></button>
+  </nav>
+
+  <main class="list" id="list" aria-live="polite"></main>
+</div>
+
+<div class="bar">
+  <div class="in">
+    <button class="alt" id="lockBtn" aria-label="Lock and forget PIN">🔒</button>
+    <button id="refreshBtn">↻ REFRESH</button>
+  </div>
+</div>
+
+<div id="pin" role="dialog" aria-label="Enter owner PIN">
+  <h2>OWNER PIN</h2>
+  <div class="dots" id="pinDots"></div>
+  <div class="err" id="pinErr"></div>
+  <div class="pad" id="pad"></div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+/* ================= SETTINGS ================= */
+const CONFIG = {
+  // Paste the Web app URL of the "doblexo Shopping Run" Apps Script here.
+  // Leave it empty to see the page with sample numbers.
+  API_URL: 'https://script.google.com/macros/s/AKfycbyY2Bzt1NPRKTVTHp_edgvsTzMlnbQJB0PYPlupJbahe3xt-afG_D4I0xT3s-csKLev/exec',
+  // How much to keep on hand after shopping: 1.25 = one average week + 25% cushion
+  CUSHION: 1.25
+};
+/* ============================================ */
+
+const $ = id => document.getElementById(id);
+const LIVE = !!CONFIG.API_URL.trim();
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n === null || n === undefined ? '–' : (Math.round(n*10)/10).toString();
+
+let memPin = store.get('doblexo_owner_pin') || '';
+let filter = store.get('doblexo_shop_filter') || 'buy';
+let DATA = null;
+let pending = {};
+try { pending = JSON.parse(store.get('doblexo_shop_pending') || '{}') || {}; } catch(e){ pending = {}; }
+
+/* sample = the 12/3 count, so the preview looks real */
+const SAMPLE = { ok:true, counted:'Thu 12/3 · 10:47 PM', items:[
+  ['Milk & Dairy','Whole milk',7,21.3,3,46,17,23],['Milk & Dairy','Fat free milk',3,9,3,18,8.5,9.5],
+  ['Milk & Dairy','Oat milk',6,37.5,3,91,14,45.5],['Milk & Dairy','Almond milk',12,17.5,4,29,0,29],
+  ['Milk & Dairy','Heavy creams',8,13.5,4,11,10.5,17.5],['Milk & Dairy','Lechera',12,31.3,4,78,12,78],
+  ['Sweeteners','Vanilla bean honey',5,4.3,4,0,0,7],['Sweeteners','Traditional honey',3,2.5,4,2,2,4],
+  ['Sweeteners','Brown sugar',3,1,4,0.5,0,2.5],['Sweeteners','Cane sugar',1,1.5,4,2,0.5,2.3],
+  ['Sweeteners','Agave',12,2.8,4,0,0,4.3],['Sweeteners','Strawberry Sauce',0.5,0.1,4,0,0,0.3],
+  ['Toppings','Biscoff cookies',11,2.1,4,0,0,8],['Toppings','Graham crackers',5,2,4,2,0,5],
+  ['Toppings','Fruity pebbles',4,1.5,4,2,1,2],['Coffee & Tea','Espresso Beans',2,1.4,4,2.5,0,3],
+  ['Coffee & Tea','Cold brew beans',0.5,0.1,4,0,0,0.3],['Coffee & Tea','Cold brew concentrate',0.75,0.3,4,0.8,0,0.8],
+  ['Coffee & Tea','Matcha',4,1.8,4,0,0,6],['Other','Powdered Sugar',1.5,0.5,2,0.5,0.5,0.5],['Other','Cream Cheese',4,11,1,11,11,11]
+].map(a => ({section:a[0],name:a[1],count:a[2],bought:null,avg:a[3],weeks:a[4],last:a[5],low:a[6],high:a[7]})) };
+
+/* ---------- the math ---------- */
+function enrich(it){
+  const avg = it.avg || 0, count = it.count;
+  const bought = pending[it.name] !== undefined ? pending[it.name] : (it.bought || 0);
+  const r = Object.assign({}, it, { bought });
+  r.weeksLeft = avg > 0 && count !== null ? count / avg : null;
+  r.suggest = avg > 0 && count !== null ? Math.max(0, Math.ceil(avg * CONFIG.CUSHION - count)) : 0;
+  r.status = r.suggest > 0 ? 'buy' : (r.weeksLeft !== null && r.weeksLeft < 1.6 ? 'low' : 'ok');
+  r.got = r.status === 'buy' && bought >= r.suggest;
+  // the "used last week" looks off if it's way above the highest week
+  r.odd = it.last !== null && it.high !== null && it.high > 0 && it.last > it.high * 1.5;
+  return r;
+}
+const items = () => (DATA ? DATA.items : []).map(enrich);
+
+/* ---------- drawing ---------- */
+function render(){
+  const all = items();
+  const buy = all.filter(i => i.status === 'buy');
+  const low = all.filter(i => i.status === 'low');
+  const inCart = buy.filter(i => i.bought > 0).length;
+
+  $('sBuy').textContent = buy.length;
+  $('sCart').textContent = inCart + '/' + buy.length;
+  $('sLow').textContent = low.length;
+  $('sProg').style.width = buy.length ? (inCart / buy.length * 100) + '%' : '100%';
+  $('sCounted').textContent = DATA && DATA.counted ? 'LAST COUNT · ' + DATA.counted.toUpperCase() : '';
+  $('sumPanel').classList.toggle('hot', buy.length > inCart);
+  $('cBuy').textContent = buy.length; $('cLow').textContent = low.length; $('cAll').textContent = all.length;
+  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.f === filter));
+
+  let shown = filter === 'buy' ? buy : filter === 'low' ? low : all;
+  if (filter !== 'all'){
+    // most urgent first; things already in the cart sink to the bottom
+    shown = shown.slice().sort((a,b) => (a.got - b.got) || ((a.weeksLeft ?? 99) - (b.weeksLeft ?? 99)));
+  }
+
+  if (!DATA){ $('list').innerHTML = '<div class="empty">Loading…</div>'; return; }
+  if (!shown.length){
+    $('list').innerHTML = `<div class="empty">${filter === 'buy' ? '✨ Nothing to buy — fully stocked!' : 'Nothing here'}</div>`;
+    return;
+  }
+
+  let html = '', lastSec = null;
+  shown.forEach(i => {
+    if (filter === 'all' && i.section !== lastSec){ html += `<div class="sec">${esc(i.section.toUpperCase())}</div>`; lastSec = i.section; }
+    const cls = i.got ? 'got' : i.status === 'buy' ? 'buy' : '';
+    const tag = i.got ? `<span class="tag got">✓ IN CART</span>`
+      : i.status === 'buy' ? `<button class="tag buy" data-fill="${esc(i.name)}" aria-label="Put ${i.suggest} ${esc(i.name)} in cart">BUY ${i.suggest}</button>`
+      : i.status === 'low' ? `<span class="tag low">LOW</span>` : `<span class="tag">OK</span>`;
+    const wl = i.weeksLeft;
+    const wlTxt = wl === null ? 'no usage yet' : wl < 0.15 ? 'about out' : wl >= 8 ? '8+ wks left' : '~' + fmt(wl) + ' wk left';
+    const pct = wl === null ? 0 : Math.min(100, wl / 2 * 100);
+    html += `
+    <article class="panel item ${cls}" data-name="${esc(i.name)}">
+      <div class="top">
+        <div class="nm">${esc(i.name)}<small>${i.weeks ? fmt(i.weeks) + ' WK' + (i.weeks == 1 ? '' : 'S') + ' OF DATA' : 'NEW ITEM'}</small></div>
+        ${tag}
+      </div>
+      <div class="stats">
+        <div class="st on"><div class="k">ON HAND</div><div class="v ${i.status==='buy'?'warn':''}">${fmt(i.count)}</div></div>
+        <div class="st"><div class="k">LAST WK</div><div class="v">${fmt(i.last)}</div></div>
+        <div class="st"><div class="k">AVG / WK</div><div class="v">${fmt(i.avg)}</div></div>
+      </div>
+      <div class="gauge ${wl !== null && wl < 1 ? 'bad' : ''}"><div class="g"><i style="width:${pct}%"></i></div><span>${wlTxt}</span></div>
+      ${i.odd ? `<div class="note">⚠ Last week (${fmt(i.last)}) is way above its usual high (${fmt(i.high)}) — double-check the count.</div>` : ''}
+      <div class="step">
+        <div class="lb">BOUGHT<em>${i.status==='buy' ? 'suggested ' + i.suggest : 'range ' + fmt(i.low) + '–' + fmt(i.high) + '/wk'}</em></div>
+        <button data-d="-1" aria-label="One less ${esc(i.name)}">−</button>
+        <input type="number" inputmode="decimal" min="0" step="any" value="${i.bought ? fmt(i.bought) : ''}" placeholder="0" aria-label="${esc(i.name)} bought">
+        <button data-d="1" aria-label="One more ${esc(i.name)}">+</button>
+      </div>
+    </article>`;
+  });
+  $('list').innerHTML = html;
+}
+
+/* ---------- bought: tap +/−, type, or tap BUY to fill ---------- */
+function setBought(name, qty){
+  qty = Math.max(0, Math.round((Number(qty) || 0) * 100) / 100);
+  pending[name] = qty;
+  store.set('doblexo_shop_pending', JSON.stringify(pending));
+  const it = DATA.items.find(x => x.name === name); if (it) it.bought = qty;
+  render();
+  flushSoon();
+}
+$('list').addEventListener('click', e => {
+  const fill = e.target.closest('[data-fill]');
+  if (fill){ const it = items().find(x => x.name === fill.dataset.fill); if (it) setBought(it.name, it.suggest); return; }
+  const b = e.target.closest('button[data-d]'); if (!b) return;
+  const card = b.closest('.item'), name = card.dataset.name;
+  const cur = Number(card.querySelector('input').value) || 0;
+  setBought(name, cur + Number(b.dataset.d));
+});
+$('list').addEventListener('change', e => {
+  if (e.target.matches('input')) setBought(e.target.closest('.item').dataset.name, e.target.value);
+});
+
+/* ---------- saving to the sheet (works offline: retries when signal is back) ---------- */
+let flushTimer = null, flushing = false;
+function flushSoon(){ clearTimeout(flushTimer); flushTimer = setTimeout(flush, 600); }
+async function flush(){
+  if (!LIVE || flushing || !memPin) return;
+  const names = Object.keys(pending); if (!names.length) return;
+  flushing = true;
+  for (const name of names){
+    const qty = pending[name];
+    try {
+      const r = await api({ action:'bought', item:name, qty });
+      if (r.ok){ if (pending[name] === qty){ delete pending[name]; } }
+      else if (r.error === 'bad_pin'){ lockOut('Please enter your owner PIN'); break; }
+      else { toast(r.message || 'Could not save ' + name); delete pending[name]; }
+    } catch(e){ setLink(false, 'NO SIGNAL · SAVED ON PHONE'); break; }
+  }
+  store.set('doblexo_shop_pending', JSON.stringify(pending));
+  flushing = false;
+  if (!Object.keys(pending).length) setLink(true, 'SYNCED');
+}
+
+/* ---------- server ---------- */
+async function api(body){
+  const res = await fetch(CONFIG.API_URL.trim(), {
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify(Object.assign({ ownerPin: memPin }, body))
+  });
+  return res.json();
+}
+function setLink(ok, text){ $('link').classList.toggle('off', !ok); $('linkTxt').textContent = text; }
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
+
+async function load(fromPin){
+  if (!LIVE){
+    DATA = JSON.parse(JSON.stringify(SAMPLE));
+    $('sampleTag').hidden = false; setLink(true, 'PREVIEW'); render(); return true;
+  }
+  if (!memPin){ showPin(); return false; }
+  setLink(true, 'SYNCING…');
+  let r;
+  try { r = await api({ action:'list' }); }
+  catch(e){
+    const cached = store.get('doblexo_shop_cache');
+    if (cached && !DATA){ DATA = JSON.parse(cached); render(); }
+    setLink(false, 'NO SIGNAL · LAST SAVED LIST');
+    if (fromPin) $('pinErr').textContent = 'Can’t reach the sheet. Check your signal.';
+    return false;
+  }
+  if (!r.ok){
+    if (r.error === 'bad_pin') lockOut(fromPin ? 'Wrong PIN' : 'Please enter your owner PIN');
+    else if (r.error === 'locked') showPin(r.message);
+    else { setLink(false, 'SERVER ERROR'); toast(r.message || 'Server error'); if (fromPin) $('pinErr').textContent = r.message || 'Server error'; }
+    return false;
+  }
+  DATA = r;
+  store.set('doblexo_shop_cache', JSON.stringify(r));
+  setLink(true, Object.keys(pending).length ? 'SAVING…' : 'SYNCED');
+  render(); flush();
+  return true;
+}
+
+/* ---------- PIN (same look as the owner dashboard) ---------- */
+let pinBuf = '';
+function lockOut(msg){ memPin = ''; store.del('doblexo_owner_pin'); showPin(msg); }
+function showPin(msg){ pinBuf = ''; drawPin(); $('pinErr').textContent = msg || ''; $('pin').classList.add('show'); }
+function drawPin(){
+  const n = Math.max(6, pinBuf.length);
+  $('pinDots').innerHTML = Array.from({length:n}, (_,i) => `<i class="${i < pinBuf.length ? 'on' : ''}"></i>`).join('');
+}
+$('pad').innerHTML = ['1','2','3','4','5','6','7','8','9','⌫','0','OK']
+  .map(k => `<button type="button" data-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k}">${k}</button>`).join('');
+$('pad').addEventListener('click', async e => {
+  const k = e.target.closest('button')?.dataset.k; if (!k) return;
+  if (k === '⌫') pinBuf = pinBuf.slice(0,-1);
+  else if (k === 'OK'){
+    if (pinBuf.length < 4) return;
+    memPin = pinBuf; $('pinErr').textContent = 'Checking…';
+    if (await load(true)){ store.set('doblexo_owner_pin', memPin); $('pin').classList.remove('show'); }
+    return;
+  }
+  else if (pinBuf.length < 12) pinBuf += k;
+  $('pinErr').textContent = ''; drawPin();
+});
+
+/* ---------- buttons ---------- */
+document.querySelector('.chips').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  filter = c.dataset.f; store.set('doblexo_shop_filter', filter); render(); window.scrollTo({top:0, behavior:'smooth'});
+});
+$('refreshBtn').addEventListener('click', () => load());
+$('lockBtn').addEventListener('click', () => { if (LIVE) lockOut('Locked'); else toast('Preview mode — no PIN yet'); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+window.addEventListener('online', () => { flush(); load(); });
+
+render();
+load();
+</script>
+</body>
+</html>
